@@ -74,23 +74,28 @@ class ClaudeProvider(BaseProvider):
         }
 
         start_time = time.time()
-        async with httpx.AsyncClient(timeout=settings.TIMEOUT_SECONDS) as client:
-            response = await client.post(self.endpoint, headers=headers, json=payload)
-            latency_ms = (time.time() - start_time) * 1000
-            self.last_latency_ms = latency_ms
+        try:
+            async with httpx.AsyncClient(timeout=settings.TIMEOUT_SECONDS) as client:
+                response = await client.post(self.endpoint, headers=headers, json=payload)
+        except httpx.HTTPError as exc:
+            self.last_latency_ms = (time.time() - start_time) * 1000
+            self.handle_provider_error(exc)
+            raise RuntimeError(f"Claude request failed: {exc}") from exc
 
-            if response.status_code == 200:
-                self.reset_failures()
-                data = response.json()
-                text = "".join([c.get("text", "") for c in data.get("content", [])])
-                usage = data.get("usage", {})
-                return {
-                    "text": text,
-                    "prompt_tokens": usage.get("input_tokens", 0),
-                    "completion_tokens": usage.get("output_tokens", 0),
-                    "latency_ms": round(latency_ms, 2),
-                }
-            else:
-                err_msg = f"Anthropic Claude API Error {response.status_code}: {response.text}"
-                self.handle_provider_error(Exception(err_msg))
-                raise RuntimeError(err_msg)
+        latency_ms = (time.time() - start_time) * 1000
+        self.last_latency_ms = latency_ms
+
+        if response.status_code == 200:
+            self.reset_failures()
+            data = response.json()
+            text = "".join([c.get("text", "") for c in data.get("content", [])])
+            usage = data.get("usage", {})
+            return {
+                "text": text,
+                "prompt_tokens": usage.get("input_tokens", 0),
+                "completion_tokens": usage.get("output_tokens", 0),
+                "latency_ms": round(latency_ms, 2),
+            }
+        err_msg = f"Anthropic Claude API Error {response.status_code}: {response.text}"
+        self.handle_provider_error(Exception(err_msg))
+        raise RuntimeError(err_msg)

@@ -59,3 +59,7 @@ fitforge/.vscode/
 # IDE & Cache
 .idea/
 .pytest_cache/
+backend/data/
+*.db
+*.sqlite
+*.sqlite3

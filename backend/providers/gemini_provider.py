@@ -68,28 +68,33 @@ class GeminiProvider(BaseProvider):
         }
 
         start_time = time.time()
-        async with httpx.AsyncClient(timeout=settings.TIMEOUT_SECONDS) as client:
-            response = await client.post(url, json=payload)
-            latency_ms = (time.time() - start_time) * 1000
-            self.last_latency_ms = latency_ms
+        try:
+            async with httpx.AsyncClient(timeout=settings.TIMEOUT_SECONDS) as client:
+                response = await client.post(url, json=payload)
+        except httpx.HTTPError as exc:
+            self.last_latency_ms = (time.time() - start_time) * 1000
+            self.handle_provider_error(exc)
+            raise RuntimeError(f"Gemini request failed: {exc}") from exc
 
-            if response.status_code == 200:
-                self.reset_failures()
-                data = response.json()
-                text = ""
-                candidates = data.get("candidates", [])
-                if candidates and "content" in candidates[0]:
-                    parts = candidates[0]["content"].get("parts", [])
-                    text = "".join([p.get("text", "") for p in parts])
+        latency_ms = (time.time() - start_time) * 1000
+        self.last_latency_ms = latency_ms
 
-                usage = data.get("usageMetadata", {})
-                return {
-                    "text": text,
-                    "prompt_tokens": usage.get("promptTokenCount", 0),
-                    "completion_tokens": usage.get("candidatesTokenCount", 0),
-                    "latency_ms": round(latency_ms, 2),
-                }
-            else:
-                err_msg = f"Gemini API Error {response.status_code}: {response.text}"
-                self.handle_provider_error(Exception(err_msg))
-                raise RuntimeError(err_msg)
+        if response.status_code == 200:
+            self.reset_failures()
+            data = response.json()
+            text = ""
+            candidates = data.get("candidates", [])
+            if candidates and "content" in candidates[0]:
+                parts = candidates[0]["content"].get("parts", [])
+                text = "".join([p.get("text", "") for p in parts])
+
+            usage = data.get("usageMetadata", {})
+            return {
+                "text": text,
+                "prompt_tokens": usage.get("promptTokenCount", 0),
+                "completion_tokens": usage.get("candidatesTokenCount", 0),
+                "latency_ms": round(latency_ms, 2),
+            }
+        err_msg = f"Gemini API Error {response.status_code}: {response.text}"
+        self.handle_provider_error(Exception(err_msg))
+        raise RuntimeError(err_msg)
