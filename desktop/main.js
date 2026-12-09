@@ -38,8 +38,14 @@ function startStaticDistServer() {
       fs.createReadStream(filePath).pipe(res);
     });
 
-    server.on('error', reject);
-    server.listen(0, '127.0.0.1', () => {
+    server.on('error', (err) => {
+      if (err.code === 'EADDRINUSE') {
+        server.listen(0, '127.0.0.1');
+      } else {
+        reject(err);
+      }
+    });
+    server.listen(8084, '127.0.0.1', () => {
       const addr = server.address();
       staticServer = server;
       resolve(addr.port);
