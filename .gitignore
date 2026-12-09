@@ -1,0 +1,61 @@
+# Secrets and environment configurations
+*.env
+.env
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Flutter & Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+android/.gradle/
+android/app/build/
+android/build/
+windows/flutter/ephemeral/
+*.mode1v3
+*.mode2v3
+*.moved-aside
+*.pbxuser
+*.perspectivev3
+**/.DS_Store
+
+# Expo / FitForge (React Native & Web)
+fitforge/node_modules/
+fitforge/.expo/
+fitforge/dist/
+fitforge/web-build/
+fitforge/expo-env.d.ts
+fitforge/*.tsbuildinfo
+fitforge/.env*
+fitforge/.claude/
+fitforge/.vscode/
+
+# IDE & Cache
+.idea/
+.pytest_cache/
