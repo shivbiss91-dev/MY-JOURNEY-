@@ -49,11 +49,11 @@ export function HeroAthlete3D({
     const ambient = new THREE.AmbientLight(0xffffff, 0.55);
     scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight(0xb7f36b, 1.8);
+    const keyLight = new THREE.DirectionalLight(0x9366ff, 1.9);
     keyLight.position.set(3, 4, 4);
     scene.add(keyLight);
 
-    const rimLight = new THREE.PointLight(0x4ade80, 1.6, 14);
+    const rimLight = new THREE.PointLight(0x00e5ff, 1.8, 14);
     rimLight.position.set(-3, 2, -2);
     scene.add(rimLight);
 
@@ -62,15 +62,15 @@ export function HeroAthlete3D({
     scene.add(athleteGroup);
 
     const armorMat = new THREE.MeshStandardMaterial({
-      color: 0x1b2620,
-      metalness: 0.55,
-      roughness: 0.35,
+      color: 0x161b2e,
+      metalness: 0.6,
+      roughness: 0.32,
     });
     const accentMat = new THREE.MeshStandardMaterial({
-      color: 0xb7f36b,
-      emissive: 0x5f8f24,
-      emissiveIntensity: 0.45,
-      metalness: 0.4,
+      color: 0x9366ff,
+      emissive: 0x00e5ff,
+      emissiveIntensity: 0.35,
+      metalness: 0.45,
       roughness: 0.25,
     });
 
@@ -123,9 +123,9 @@ export function HeroAthlete3D({
     // Orbital kinetic energy rings
     const ringGeo = new THREE.TorusGeometry(1.45, 0.018, 12, 64);
     const ringMat = new THREE.MeshBasicMaterial({
-      color: 0xb7f36b,
+      color: 0x00e5ff,
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.48,
     });
     const ring1 = new THREE.Mesh(ringGeo, ringMat);
     ring1.rotation.x = Math.PI / 2.4;
@@ -147,10 +147,10 @@ export function HeroAthlete3D({
     const particleGeo = new THREE.BufferGeometry();
     particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const particleMat = new THREE.PointsMaterial({
-      color: 0xb7f36b,
-      size: 0.045,
+      color: 0x9366ff,
+      size: 0.05,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.65,
     });
     const particles = new THREE.Points(particleGeo, particleMat);
     scene.add(particles);

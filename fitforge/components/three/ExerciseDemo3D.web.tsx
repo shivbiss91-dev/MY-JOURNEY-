@@ -63,23 +63,23 @@ export function ExerciseDemo3D({
     camera.lookAt(0, 0.4, 0);
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.65));
-    const dirLight = new THREE.DirectionalLight(0xb7f36b, 1.6);
+    const dirLight = new THREE.DirectionalLight(0x00e5ff, 1.6);
     dirLight.position.set(3, 5, 4);
     scene.add(dirLight);
 
     // Subtle floor grid
-    const grid = new THREE.GridHelper(6, 12, 0x2a3a30, 0x18211b);
+    const grid = new THREE.GridHelper(6, 12, 0x343c5e, 0x181c2e);
     grid.position.y = -0.9;
     scene.add(grid);
 
     const rig = new THREE.Group();
     scene.add(rig);
 
-    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x2c3c32, roughness: 0.45 });
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x262c47, roughness: 0.45 });
     const targetMat = new THREE.MeshStandardMaterial({
-      color: 0xb7f36b,
-      emissive: 0x5c8c20,
-      emissiveIntensity: 0.6,
+      color: 0x9366ff,
+      emissive: 0x00e5ff,
+      emissiveIntensity: 0.45,
       roughness: 0.3,
     });
     const barMat = new THREE.MeshStandardMaterial({ color: 0xd9e2ec, metalness: 0.7, roughness: 0.2 });

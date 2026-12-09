@@ -14,9 +14,20 @@ export default function CareerScreen() {
     careerCategories,
     careerStages,
     toggleStageCompleted,
+    careerReadinessScore,
+    applications,
+    addCareerApplication,
+    cycleApplicationStatus,
     freeResources,
+    flashcards,
+    reviewFlashcardSm2,
+    learningNotes,
+    addLearningNote,
     practiceTasks,
     togglePracticeTask,
+    practiceChallenges,
+    practiceSubmissions,
+    submitPracticeChallenge,
     user,
   } = useFitForge();
 
@@ -24,6 +35,13 @@ export default function CareerScreen() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [levelFilter, setLevelFilter] = useState<string>('All');
   const [showCareerPicker, setShowCareerPicker] = useState<boolean>(false);
+  const [companyInput, setCompanyInput] = useState('');
+  const [roleInput, setRoleInput] = useState('');
+  const [flippedCardIds, setFlippedCardIds] = useState<string[]>([]);
+  const [noteTitle, setNoteTitle] = useState('');
+  const [noteBody, setNoteBody] = useState('');
+  const [selectedChallengeId, setSelectedChallengeId] = useState(practiceChallenges[0]?.id ?? 'prac-code-1');
+  const [practiceAnswer, setPracticeAnswer] = useState('');
 
   const filteredResources = freeResources.filter((r) => {
     const matchesLevel = levelFilter === 'All' || r.level === levelFilter;
@@ -115,6 +133,60 @@ export default function CareerScreen() {
 
       {tab === 'roadmap' && (
         <View style={styles.sectionList}>
+          <View style={styles.pickerCard}>
+            <View style={styles.stageTop}>
+              <Text style={styles.pickerTitle}>CAREER READINESS ENGINE</Text>
+              <Text style={styles.xpPillText}>{careerReadinessScore}% Ready</Text>
+            </View>
+            <Text style={styles.stageMeta}>
+              Calculated from completed roadmap stages (45%), verified practice passes (35%), and active job pipeline (20%).
+            </Text>
+
+            <Text style={[styles.pickerTitle, { marginTop: 6 }]}>INTERNSHIP & JOB TRACKER</Text>
+            <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+              <TextInput
+                value={companyInput}
+                onChangeText={setCompanyInput}
+                placeholder="Company"
+                placeholderTextColor={FitForgeColors.textMuted}
+                style={[styles.searchInput, { flex: 1, minWidth: 130 }]}
+              />
+              <TextInput
+                value={roleInput}
+                onChangeText={setRoleInput}
+                placeholder="Role title"
+                placeholderTextColor={FitForgeColors.textMuted}
+                style={[styles.searchInput, { flex: 1, minWidth: 140 }]}
+              />
+              <Pressable
+                onPress={() => {
+                  addCareerApplication(companyInput, roleInput);
+                  setCompanyInput('');
+                  setRoleInput('');
+                }}
+                style={styles.switchBtn}
+              >
+                <Text style={styles.switchBtnText}>Track</Text>
+              </Pressable>
+            </View>
+
+            {applications.map((app) => (
+              <Pressable
+                key={app.id}
+                onPress={() => cycleApplicationStatus(app.id)}
+                style={styles.appRow}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.stageTitle}>{app.roleTitle}</Text>
+                  <Text style={styles.stageMeta}>{app.company} · Tap badge to cycle status</Text>
+                </View>
+                <View style={styles.statusTag}>
+                  <Text style={styles.statusTagText}>{app.status.toUpperCase()}</Text>
+                </View>
+              </Pressable>
+            ))}
+          </View>
+
           {careerStages.map((stage) => {
             const isDone = stage.status === 'completed';
             const isCurrent = stage.status === 'in_progress';
@@ -226,6 +298,80 @@ export default function CareerScreen() {
               </View>
             </View>
           ))}
+
+          {/* Learn OS: SM-2 Spaced Repetition Flashcards */}
+          <View style={styles.pickerCard}>
+            <Text style={styles.pickerTitle}>SPACED REPETITION FLASHCARDS (SM-2)</Text>
+            {flashcards.map((card) => {
+              const flipped = flippedCardIds.includes(card.id);
+              return (
+                <View key={card.id} style={styles.flashcardBox}>
+                  <Pressable
+                    onPress={() =>
+                      setFlippedCardIds((p) => (p.includes(card.id) ? p.filter((x) => x !== card.id) : [...p, card.id]))
+                    }
+                  >
+                    <Text style={styles.stageMeta}>
+                      {card.topic} · Interval {card.intervalDays}d · Ease {card.easeFactor}
+                    </Text>
+                    <Text style={styles.stageTitle}>{flipped ? card.backAnswer : card.frontPrompt}</Text>
+                    <Text style={styles.stageMeta}>{flipped ? 'Rate recall below (+20 XP):' : 'Tap card to reveal answer'}</Text>
+                  </Pressable>
+                  <View style={styles.chipWrap}>
+                    {[
+                      { q: 1, label: 'Again' },
+                      { q: 3, label: 'Good' },
+                      { q: 5, label: 'Easy' },
+                    ].map((opt) => (
+                      <Pressable
+                        key={opt.label}
+                        onPress={() => reviewFlashcardSm2(card.id, opt.q)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Grade flashcard ${opt.label}`}
+                        style={styles.chip}
+                      >
+                        <Text style={styles.chipText}>{opt.label}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                </View>
+              );
+            })}
+
+            <Text style={[styles.pickerTitle, { marginTop: 6 }]}>LEARNING NOTES</Text>
+            <TextInput
+              value={noteTitle}
+              onChangeText={setNoteTitle}
+              placeholder="Note title..."
+              placeholderTextColor={FitForgeColors.textMuted}
+              style={styles.searchInput}
+            />
+            <TextInput
+              value={noteBody}
+              onChangeText={setNoteBody}
+              placeholder="Key takeaway or formula..."
+              placeholderTextColor={FitForgeColors.textMuted}
+              style={styles.searchInput}
+            />
+            <Pressable
+              onPress={() => {
+                addLearningNote(noteTitle, noteBody);
+                setNoteTitle('');
+                setNoteBody('');
+              }}
+              style={styles.switchBtn}
+            >
+              <Text style={styles.switchBtnText}>Save Study Note</Text>
+            </Pressable>
+            {learningNotes.map((n) => (
+              <View key={n.id} style={styles.appRow}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.stageTitle}>{n.title}</Text>
+                  <Text style={styles.stageDesc}>{n.content}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
         </View>
       )}
 
@@ -272,6 +418,55 @@ export default function CareerScreen() {
               </View>
             </Pressable>
           ))}
+
+          {/* Interactive Practice OS Verification Challenges */}
+          <View style={styles.pickerCard}>
+            <Text style={styles.pickerTitle}>SKILL VERIFICATION CHALLENGES</Text>
+            <View style={styles.chipWrap}>
+              {practiceChallenges.map((ch) => (
+                <Pressable
+                  key={ch.id}
+                  onPress={() => setSelectedChallengeId(ch.id)}
+                  style={[styles.chip, selectedChallengeId === ch.id && styles.chipActive]}
+                >
+                  <Text style={[styles.chipText, selectedChallengeId === ch.id && styles.chipTextActive]}>
+                    {ch.title}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+            <TextInput
+              value={practiceAnswer}
+              onChangeText={setPracticeAnswer}
+              placeholder="Write your approach, complexity analysis, or STAR explanation..."
+              placeholderTextColor={FitForgeColors.textMuted}
+              multiline
+              style={[styles.searchInput, { minHeight: 70 }]}
+            />
+            <Pressable
+              onPress={() => {
+                if (!practiceAnswer.trim()) return;
+                submitPracticeChallenge(selectedChallengeId, practiceAnswer);
+                setPracticeAnswer('');
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Submit and verify practice challenge"
+              style={styles.switchBtn}
+            >
+              <Text style={styles.switchBtnText}>Submit & Verify Skill</Text>
+            </Pressable>
+
+            {practiceSubmissions.map((sub) => (
+              <View key={sub.id} style={styles.appRow}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.stageTitle}>{sub.title}</Text>
+                  <Text style={styles.stageMeta}>
+                    Score: {sub.score}% · {sub.passed ? 'VERIFIED PASS' : 'NEEDS REVISION'} · +{sub.xpAwarded} XP
+                  </Text>
+                </View>
+              </View>
+            ))}
+          </View>
         </View>
       )}
     </ResponsiveShell>
@@ -669,5 +864,24 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.8,
+  },
+  appRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    backgroundColor: FitForgeColors.surface,
+    borderRadius: FitForgeRadii.md,
+    borderWidth: 1,
+    borderColor: FitForgeColors.border,
+    padding: 12,
+  },
+  flashcardBox: {
+    backgroundColor: FitForgeColors.surface,
+    borderRadius: FitForgeRadii.md,
+    borderWidth: 1,
+    borderColor: FitForgeColors.border,
+    padding: 12,
+    gap: 8,
   },
 });

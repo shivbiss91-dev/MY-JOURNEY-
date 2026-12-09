@@ -20,6 +20,11 @@ export default function ProgressScreen() {
     bodyMeasurements,
     addBodyMeasurement,
     achievements,
+    growthDna,
+    careerReadinessScore,
+    lifeSyncReport,
+    futureSelf90d,
+    practiceSubmissions,
     lowPower3D,
   } = useFitForge();
 
@@ -227,6 +232,53 @@ export default function ProgressScreen() {
       </View>
 
       <RecentActivityList />
+
+      {/* Digital Twin, Future Self Simulator, Skill Universe & Life Sync */}
+      <View style={styles.chartCard}>
+        <Text style={styles.cardTitle}>Digital Twin & Cross-Module Intelligence</Text>
+        <Text style={styles.metaText}>
+          Growth DNA: {growthDna.overallIndex}% (Tech {growthDna.technicalExecution}%, Vitality {growthDna.physicalVitality}%, Discipline {growthDna.habitDiscipline}%, Curiosity {growthDna.learningCuriosity}%) · Career Readiness: {careerReadinessScore}%
+        </Text>
+        <View style={styles.achGrid}>
+          <View style={styles.achCard}>
+            <Text style={styles.achBadge}>FUTURE SELF (90D PROJECTION)</Text>
+            <Text style={styles.achTitle}>
+              {futureSelf90d.projectedXp.toLocaleString()} XP · Lv.{futureSelf90d.projectedLevel}
+            </Text>
+            <Text style={styles.achDesc}>
+              Projected strictly from observed pace ({futureSelf90d.dailyXpVelocity} XP/day).
+            </Text>
+          </View>
+          <View style={styles.achCard}>
+            <Text style={styles.achBadge}>LIFE SYNCHRONIZATION ENGINE</Text>
+            <Text style={styles.achTitle}>{lifeSyncReport.alignmentScore}% Schedule Alignment</Text>
+            <Text style={styles.achDesc}>
+              {lifeSyncReport.warnings.length > 0
+                ? lifeSyncReport.warnings[0]
+                : 'Sleep, recovery, and study blocks cleanly synchronized.'}
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      {/* Skill Universe Interactive Constellation SVG */}
+      <View style={styles.chartCard}>
+        <Text style={styles.cardTitle}>Skill Universe Constellation ({user.primaryCareer})</Text>
+        <Svg width="100%" height={130} viewBox="0 0 340 130">
+          <Line x1="170" y1="65" x2="65" y2="30" stroke={FitForgeColors.accentBorder} strokeWidth="2" />
+          <Line x1="170" y1="65" x2="275" y2="30" stroke={FitForgeColors.cyanBorder} strokeWidth="2" />
+          <Line x1="170" y1="65" x2="75" y2="105" stroke={FitForgeColors.cyanBorder} strokeWidth="2" />
+          <Line x1="170" y1="65" x2="265" y2="105" stroke={FitForgeColors.accentBorder} strokeWidth="2" />
+          <Circle cx="170" cy="65" r="18" fill={FitForgeColors.accent} />
+          <Circle cx="65" cy="30" r="11" fill={FitForgeColors.accentSecondary} />
+          <Circle cx="275" cy="30" r="11" fill={FitForgeColors.success} />
+          <Circle cx="75" cy="105" r="11" fill={FitForgeColors.accentHover} />
+          <Circle cx="265" cy="105" r="11" fill={FitForgeColors.warning} />
+        </Svg>
+        <Text style={styles.metaText}>
+          Core Hub ({user.primaryCareer}) · Tech {growthDna.technicalExecution}% · Practice Passes {practiceSubmissions.filter((p) => p.passed).length} · Vitality {growthDna.physicalVitality}% · Discipline {growthDna.habitDiscipline}%
+        </Text>
+      </View>
     </ResponsiveShell>
   );
 }

@@ -33,6 +33,9 @@ export default function AiCoachScreen() {
     isAiTyping,
     sendChatMessage,
     clearChatHistory,
+    aiActions,
+    approveAiAction,
+    rejectAiAction,
     gatewayOnline,
     lowPower3D,
   } = useFitForge();
@@ -154,6 +157,45 @@ export default function AiCoachScreen() {
           );
         })}
       </ScrollView>
+
+      {aiActions.length > 0 && (
+        <View style={styles.actionsBox}>
+          <Text style={styles.actionsHeader}>
+            PERMISSIONED AI ACTION ENGINE ({aiActions.filter((a) => a.status === 'pending_approval').length} awaiting approval)
+          </Text>
+          {aiActions.slice(0, 4).map((act) => (
+            <View key={act.id} style={styles.actionRow}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={styles.actionTitle}>{act.title}</Text>
+                <Text style={styles.actionMeta}>
+                  {act.agentName} · Risk: {act.riskLevel.toUpperCase()} · {act.status.replace('_', ' ')}
+                  {act.resultSummary ? ` · ${act.resultSummary}` : ''}
+                </Text>
+              </View>
+              {act.status === 'pending_approval' && (
+                <View style={styles.actionBtns}>
+                  <Pressable
+                    onPress={() => approveAiAction(act.id)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Approve AI action ${act.title}`}
+                    style={styles.approveBtn}
+                  >
+                    <Text style={styles.approveBtnText}>Approve</Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={() => rejectAiAction(act.id)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Reject AI action ${act.title}`}
+                    style={styles.rejectBtn}
+                  >
+                    <Text style={styles.rejectBtnText}>Reject</Text>
+                  </Pressable>
+                </View>
+              )}
+            </View>
+          ))}
+        </View>
+      )}
 
       <View style={styles.chatBox}>
         <View style={styles.messagesList}>
@@ -506,5 +548,67 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.8,
+  },
+  actionsBox: {
+    backgroundColor: FitForgeColors.card,
+    borderRadius: FitForgeRadii.lg,
+    borderWidth: 1,
+    borderColor: FitForgeColors.cyanBorder,
+    padding: FitForgeSpacing.md,
+    gap: 10,
+  },
+  actionsHeader: {
+    color: FitForgeColors.accentSecondary,
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.9,
+  },
+  actionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    backgroundColor: FitForgeColors.surface,
+    borderRadius: FitForgeRadii.md,
+    borderWidth: 1,
+    borderColor: FitForgeColors.border,
+    padding: 10,
+  },
+  actionTitle: {
+    color: FitForgeColors.textPrimary,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  actionMeta: {
+    color: FitForgeColors.textSecondary,
+    fontSize: 11,
+  },
+  actionBtns: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  approveBtn: {
+    backgroundColor: FitForgeColors.accent,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: FitForgeRadii.pill,
+  },
+  approveBtnText: {
+    color: FitForgeColors.textOnAccent,
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  rejectBtn: {
+    backgroundColor: FitForgeColors.cardElevated,
+    borderWidth: 1,
+    borderColor: FitForgeColors.borderStrong,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: FitForgeRadii.pill,
+  },
+  rejectBtnText: {
+    color: FitForgeColors.textSecondary,
+    fontSize: 11,
+    fontWeight: '700',
   },
 });

@@ -43,10 +43,10 @@ export function PhotoComparisonSlider() {
         {/* Base Layer: Week 1 Baseline */}
         <View style={[styles.pane, styles.paneBefore]}>
           <Svg width={150} height={175} viewBox="0 0 150 175">
-            <Circle cx="75" cy="30" r="14" fill="#2A352E" />
-            <Path d="M48 54 L102 54 L94 116 L56 116 Z" fill="#2A352E" />
-            <Rect x="56" y="118" width="16" height="48" rx="6" fill="#2A352E" />
-            <Rect x="78" y="118" width="16" height="48" rx="6" fill="#2A352E" />
+            <Circle cx="75" cy="30" r="14" fill="#232842" />
+            <Path d="M48 54 L102 54 L94 116 L56 116 Z" fill="#232842" />
+            <Rect x="56" y="118" width="16" height="48" rx="6" fill="#232842" />
+            <Rect x="78" y="118" width="16" height="48" rx="6" fill="#232842" />
           </Svg>
           <View style={styles.tagLeft}>
             <Text style={styles.tagText}>BASELINE · 76.1 kg</Text>

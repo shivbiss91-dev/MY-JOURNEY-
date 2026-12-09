@@ -119,16 +119,30 @@ flutter run -d android
 
 ---
 
-## 🏋️ FitForge × MY JOURNEY Unified App (`fitforge/`)
-Built with **Expo (`~58.1`), React Native, Expo Router, TypeScript, Reanimated, Three.js WebGL, and FastAPI**:
-- **Immersive Home Dashboard:** Sculptural Three.js WebGL athlete hero (with lightweight SVG fallback & `prefers-reduced-motion` support), animated daily activity rings, Push Day launcher, and MY JOURNEY career snapshot.
-- **Train & 3D Muscle Studio:** Interactive 3D body model (`THREE.Raycaster` muscle selection, Front/Back views, zoom & rotation) connected live to workout recovery history, plus procedural 3D exercise demonstrations, sets/reps/weight controls, substitution, and rest timer.
-- **Analytics, Community & AI Coach:** Real-data strength progression chart, body measurements, interactive before/after comparison slider, achievements, challenges, leaderboard, and multi-provider AI Coordinator (`backend/`).
+## 🏋️ FitForge × MY JOURNEY Unified Ecosystem (`fitforge/`, `backend/`, `desktop/`)
+Built with **Expo (`~58.1`), React Native, Expo Router, TypeScript, Reanimated, Three.js WebGL, Electron Desktop, FastAPI, and SQLAlchemy + Alembic (PostgreSQL / SQLite dev fallback)**:
+- **My Identity, Auth & Sync:** JWT registration/login/refresh (`/api/v1/auth/*`), AsyncStorage offline persistence, idempotent delta sync (`/api/v1/sync/push`, `/pull`), Growth DNA breakdown, and granular AI Memory & Autonomous Permission controls.
+- **Career OS, Learn OS & Practice OS:** Career Discovery & Compatibility rankings, 9-stage persistent Roadmaps, Internship/Job Tracker, Career Readiness Engine, Verified Free Courses, SM-2 Spaced Repetition Flashcards, Study Notes, and Interactive Skill Verification Challenges.
+- **FitForge & Nutrition:** Three.js WebGL interactive 3D Athlete, 3D Anatomy Muscle Selection connected to live recovery, 3D Exercise Demos, Progressive Overload recommendations, Indian Food Database (`Paneer Bhurji`, `Moong Dal Tadka`, `Idli Sambar`, `Besan Chilla`, `Tandoori Chicken Tikka`, etc.), Body Measurements & Comparison Slider.
+- **My Life & Analytics:** Daily Planner, Focus Timer (25m / 50m), Habits & Streaks, Private Local-by-Default Journal, Sleep Logs, Due Reminders/Notifications, and Cross-Module Analytics with transparent formulas.
+- **Autonomous 8-Agent Coordinator & Intelligence:** Intent-routing Coordinator across all 8 specialized agents, Scoped Memory Privacy, Permissioned AI Action Engine (pre-authorized low-risk auto-execution vs explicit user approval ledger), Digital Twin, Future Self 90-day Simulator, Skill Universe Constellation, Life Sync Conflict Detector, and Unified Timeline.
 
-### Run FitForge Locally
+### Run Locally (Web, Android, Windows Desktop & Backend)
+1. **Backend (FastAPI + Alembic DB Migrations):**
+```bash
+cd backend
+pip install -r requirements.txt
+alembic upgrade head
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+2. **Web & Mobile (Expo):**
 ```bash
 cd fitforge
 npm install
 npx expo start
 ```
-Press `w` for Web, `a` for Android, or scan the QR code with **Expo Go**.
+3. **Windows Desktop App (Electron WebView Shell):**
+```bash
+cd fitforge && npx expo export -p web
+cd ../desktop && npm install && npm start
+```

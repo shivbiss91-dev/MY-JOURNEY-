@@ -1,3 +1,9 @@
+import {
+  PlusJakartaSans_400Regular,
+  PlusJakartaSans_600SemiBold,
+  PlusJakartaSans_700Bold,
+  PlusJakartaSans_800ExtraBold,
+} from '@expo-google-fonts/plus-jakarta-sans';
 import { useFonts } from 'expo-font';
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -10,9 +16,7 @@ import { WorkoutSessionModal } from '@/components/fitforge/WorkoutSessionModal';
 import { FitForgeColors } from '@/constants/theme';
 import { FitForgeProvider } from '@/context/FitForgeContext';
 
-export {
-  ErrorBoundary,
-} from 'expo-router';
+export { ErrorBoundary } from 'expo-router';
 
 export const unstable_settings = {
   anchor: '(tabs)',
@@ -20,7 +24,7 @@ export const unstable_settings = {
 
 SplashScreen.preventAutoHideAsync();
 
-const FitForgeNavigationTheme = {
+const MyJourneyNavigationTheme = {
   ...DarkTheme,
   colors: {
     ...DarkTheme.colors,
@@ -29,13 +33,17 @@ const FitForgeNavigationTheme = {
     card: FitForgeColors.surface,
     text: FitForgeColors.textPrimary,
     border: FitForgeColors.border,
-    notification: FitForgeColors.accent,
+    notification: FitForgeColors.accentSecondary,
   },
 };
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
+    PlusJakartaSans_400Regular,
+    PlusJakartaSans_600SemiBold,
+    PlusJakartaSans_700Bold,
+    PlusJakartaSans_800ExtraBold,
   });
 
   useEffect(() => {
@@ -55,7 +63,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <FitForgeProvider>
-        <ThemeProvider value={FitForgeNavigationTheme}>
+        <ThemeProvider value={MyJourneyNavigationTheme}>
           <StatusBar style="light" />
           <Stack
             screenOptions={{

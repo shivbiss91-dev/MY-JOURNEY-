@@ -8,7 +8,7 @@ export default function Root({ children }: { children: ReactNode }) {
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-        <title>MY JOURNEY × FitForge — AI Personal Development & Fitness</title>
+        <title>MY JOURNEY × FitForge — AI Personal Development OS</title>
         <ScrollViewStyleReset />
         <style dangerouslySetInnerHTML={{ __html: responsiveBackground }} />
       </head>
@@ -19,7 +19,8 @@ export default function Root({ children }: { children: ReactNode }) {
 
 const responsiveBackground = `
 body {
-  background-color: #090D0B;
+  background-color: #080A12;
   color: #FFFFFF;
+  font-family: 'PlusJakartaSans_400Regular', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 `;

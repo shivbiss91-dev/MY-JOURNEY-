@@ -60,6 +60,8 @@ fitforge/.vscode/
 .idea/
 .pytest_cache/
 backend/data/
+desktop/node_modules/
+desktop/dist/
 *.db
 *.sqlite
 *.sqlite3

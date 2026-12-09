@@ -32,6 +32,10 @@ export default function HomeScreen() {
     caloriesLogged,
     workoutDurationMinutes,
     waterLiters,
+    growthDna,
+    lifeSyncReport,
+    futureSelf90d,
+    syncStatusLabel,
     lowPower3D,
     setLowPower3D,
   } = useFitForge();
@@ -132,6 +136,29 @@ export default function HomeScreen() {
 
             <AnimatedEntrance delay={60} lowPower={lowPower3D}>
               <TodayWorkoutCard />
+            </AnimatedEntrance>
+
+            <AnimatedEntrance delay={90} lowPower={lowPower3D}>
+              <View style={styles.twinCard}>
+                <View style={styles.ringsTop}>
+                  <Text style={styles.ringsKicker}>DIGITAL TWIN · PROACTIVE BRIEFING</Text>
+                  <Text style={styles.ringStatLabel}>{syncStatusLabel}</Text>
+                </View>
+                <View style={styles.twinRow}>
+                  <View style={styles.twinPill}>
+                    <Text style={styles.ringStatLabel}>Growth DNA</Text>
+                    <Text style={styles.ringStatVal}>{growthDna.overallIndex}%</Text>
+                  </View>
+                  <View style={styles.twinPill}>
+                    <Text style={styles.ringStatLabel}>Life Alignment</Text>
+                    <Text style={styles.ringStatVal}>{lifeSyncReport.alignmentScore}%</Text>
+                  </View>
+                  <View style={styles.twinPill}>
+                    <Text style={styles.ringStatLabel}>90d Pace Projection</Text>
+                    <Text style={styles.ringStatVal}>{futureSelf90d.projectedXp.toLocaleString()} XP</Text>
+                  </View>
+                </View>
+              </View>
             </AnimatedEntrance>
 
             <AnimatedEntrance delay={110} lowPower={lowPower3D}>
@@ -273,5 +300,28 @@ const styles = StyleSheet.create({
   splitColItem: {
     flex: 1,
     minWidth: 0,
+  },
+  twinCard: {
+    backgroundColor: FitForgeColors.card,
+    borderRadius: FitForgeRadii.xl,
+    borderWidth: 1,
+    borderColor: FitForgeColors.border,
+    padding: FitForgeSpacing.lg,
+    gap: 10,
+  },
+  twinRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  twinPill: {
+    flex: 1,
+    minWidth: 140,
+    backgroundColor: FitForgeColors.surface,
+    borderRadius: FitForgeRadii.md,
+    borderWidth: 1,
+    borderColor: FitForgeColors.border,
+    padding: 12,
+    gap: 3,
   },
 });

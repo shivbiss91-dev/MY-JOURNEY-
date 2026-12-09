@@ -38,8 +38,8 @@ export function AnatomyModelFallback({
   const getFill = (m: MuscleGroupName) => {
     if (selectedMuscle === m) return FitForgeColors.accent;
     const rec = muscleRecovery[m];
-    if (rec?.statusLabel === 'Recovering') return '#D99B26';
-    return '#26362C';
+    if (rec?.statusLabel === 'Recovering') return FitForgeColors.warning;
+    return '#232842';
   };
 
   return (

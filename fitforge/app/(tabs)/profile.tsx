@@ -1,15 +1,29 @@
-import React from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { ResponsiveShell } from '@/components/fitforge/ResponsiveShell';
 import { FitForgeColors, FitForgeRadii, FitForgeSpacing } from '@/constants/theme';
 import { useFitForge } from '@/context/FitForgeContext';
 
+const INTEREST_OPTIONS = ['AI Systems', 'Full-Stack Web', 'Hypertrophy', 'Data Science', 'Cybersecurity', 'Endurance'];
+
 export default function ProfileScreen() {
   const router = useRouter();
   const {
     user,
+    authUser,
+    authError,
+    registerAccount,
+    loginAccount,
+    logoutAccount,
+    interests,
+    toggleInterest,
+    memoryControls,
+    updateMemoryControls,
+    growthDna,
+    syncStatusLabel,
+    syncNow,
     workoutCompletedToday,
     waterLiters,
     weeklyConsistencyPercent,
@@ -21,6 +35,28 @@ export default function ProfileScreen() {
     lowPower3D,
     setLowPower3D,
   } = useFitForge();
+
+  const [emailInput, setEmailInput] = useState('');
+  const [passwordInput, setPasswordInput] = useState('');
+  const [nameInput, setNameInput] = useState('');
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [authBusy, setAuthBusy] = useState(false);
+
+  const handleAuthSubmit = async () => {
+    if (!emailInput.trim() || !passwordInput.trim() || authBusy) return;
+    setAuthBusy(true);
+    if (authMode === 'register') {
+      await registerAccount({
+        email: emailInput.trim(),
+        password: passwordInput,
+        fullName: nameInput.trim() || emailInput.split('@')[0],
+        primaryCareer: user.primaryCareer,
+      });
+    } else {
+      await loginAccount({ email: emailInput.trim(), password: passwordInput });
+    }
+    setAuthBusy(false);
+  };
 
   return (
     <ResponsiveShell activeDestination="profile">
@@ -65,6 +101,132 @@ export default function ProfileScreen() {
           <Text style={styles.statVal}>{workoutCompletedToday ? 'Done' : 'Queued'}</Text>
           <Text style={styles.statLabel}>Push Day</Text>
         </View>
+      </View>
+
+      {/* My Identity Account, JWT Sync & Privacy Memory Controls */}
+      <View style={styles.controlCard}>
+        <View style={styles.controlTop}>
+          <View style={styles.controlTitleWrap}>
+            <Text style={styles.cardTitle}>My Identity & Cross-Device Sync</Text>
+            <Text style={styles.metaText}>{syncStatusLabel}</Text>
+          </View>
+          <Pressable
+            onPress={syncNow}
+            accessibilityRole="button"
+            accessibilityLabel="Sync changes to backend"
+            style={styles.refreshBtn}
+          >
+            <Ionicons name="cloud-upload-outline" size={15} color={FitForgeColors.accentSecondary} />
+            <Text style={styles.refreshText}>{authUser ? 'Sync Now' : 'Offline Mode'}</Text>
+          </Pressable>
+        </View>
+
+        {authUser ? (
+          <View style={styles.authSignedInRow}>
+            <Text style={styles.metaText}>
+              Signed in as {authUser.full_name} ({authUser.email})
+            </Text>
+            <Pressable onPress={logoutAccount} accessibilityRole="button" style={styles.resetBtn}>
+              <Text style={styles.resetBtnText}>Sign Out</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <View style={{ gap: 10 }}>
+            <View style={styles.modeRow}>
+              <Pressable
+                onPress={() => setAuthMode('login')}
+                accessibilityRole="button"
+                style={[styles.modeBtn, authMode === 'login' && styles.modeBtnActive]}
+              >
+                <Text style={[styles.modeBtnText, authMode === 'login' && styles.modeBtnTextActive]}>Sign In</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => setAuthMode('register')}
+                accessibilityRole="button"
+                style={[styles.modeBtn, authMode === 'register' && styles.modeBtnActive]}
+              >
+                <Text style={[styles.modeBtnText, authMode === 'register' && styles.modeBtnTextActive]}>Create Account</Text>
+              </Pressable>
+            </View>
+            {authMode === 'register' && (
+              <TextInput
+                value={nameInput}
+                onChangeText={setNameInput}
+                placeholder="Full Name"
+                placeholderTextColor={FitForgeColors.textMuted}
+                style={styles.authInput}
+              />
+            )}
+            <TextInput
+              value={emailInput}
+              onChangeText={setEmailInput}
+              placeholder="Email address"
+              autoCapitalize="none"
+              placeholderTextColor={FitForgeColors.textMuted}
+              style={styles.authInput}
+            />
+            <TextInput
+              value={passwordInput}
+              onChangeText={setPasswordInput}
+              placeholder="Password (min 8 chars)"
+              secureTextEntry
+              placeholderTextColor={FitForgeColors.textMuted}
+              style={styles.authInput}
+            />
+            {authError && <Text style={{ color: FitForgeColors.warning, fontSize: 12 }}>{authError}</Text>}
+            <Pressable onPress={handleAuthSubmit} accessibilityRole="button" style={styles.authSubmitBtn}>
+              <Text style={styles.authSubmitText}>
+                {authBusy ? 'Connecting...' : authMode === 'register' ? 'Register & Sync' : 'Sign In & Sync'}
+              </Text>
+            </Pressable>
+          </View>
+        )}
+      </View>
+
+      {/* Personal Growth DNA & Interests */}
+      <View style={styles.controlCard}>
+        <Text style={styles.cardTitle}>Personal Growth DNA ({growthDna.overallIndex}%)</Text>
+        <Text style={styles.metaText}>
+          Tech {growthDna.technicalExecution}% · Vitality {growthDna.physicalVitality}% · Discipline {growthDna.habitDiscipline}% · Curiosity {growthDna.learningCuriosity}%
+        </Text>
+        <View style={styles.interestWrap}>
+          {INTEREST_OPTIONS.map((tag) => {
+            const active = interests.includes(tag);
+            return (
+              <Pressable
+                key={tag}
+                onPress={() => toggleInterest(tag)}
+                style={[styles.interestChip, active && styles.interestChipActive]}
+              >
+                <Text style={[styles.interestText, active && styles.interestTextActive]}>{tag}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
+      {/* AI Memory & Autonomous Permission Controls */}
+      <View style={styles.controlCard}>
+        <Text style={styles.cardTitle}>AI Memory & Autonomous Limits</Text>
+        {(
+          [
+            { key: 'allow_career_memory', label: 'Share Career & Roadmap Telemetry' },
+            { key: 'allow_fitness_memory', label: 'Share FitForge & Muscle Recovery' },
+            { key: 'allow_nutrition_memory', label: 'Share Meals & Hydration' },
+            { key: 'allow_journal_memory', label: 'Share Private Journal (Opt-In)' },
+            { key: 'allow_auto_low_risk_actions', label: 'Auto-Execute Low-Risk Actions (Hydration)' },
+          ] as { key: keyof typeof memoryControls; label: string }[]
+        ).map((item) => (
+          <View key={item.key} style={styles.controlTop}>
+            <Text style={styles.metaText}>{item.label}</Text>
+            <Switch
+              value={Boolean(memoryControls[item.key])}
+              onValueChange={(val) => updateMemoryControls({ [item.key]: val })}
+              trackColor={{ false: FitForgeColors.borderStrong, true: FitForgeColors.accent }}
+              thumbColor={FitForgeColors.textPrimary}
+            />
+          </View>
+        ))}
       </View>
 
       {/* 3D & Motion Accessibility Control */}
@@ -356,5 +518,83 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.8,
+  },
+  authSignedInRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  modeRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  modeBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: FitForgeRadii.pill,
+    backgroundColor: FitForgeColors.surface,
+    borderWidth: 1,
+    borderColor: FitForgeColors.border,
+  },
+  modeBtnActive: {
+    backgroundColor: FitForgeColors.accent,
+    borderColor: FitForgeColors.accent,
+  },
+  modeBtnText: {
+    color: FitForgeColors.textSecondary,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  modeBtnTextActive: {
+    color: FitForgeColors.textOnAccent,
+  },
+  authInput: {
+    backgroundColor: FitForgeColors.surface,
+    borderWidth: 1,
+    borderColor: FitForgeColors.border,
+    borderRadius: FitForgeRadii.md,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    color: FitForgeColors.textPrimary,
+    fontSize: 13,
+  },
+  authSubmitBtn: {
+    backgroundColor: FitForgeColors.accent,
+    borderRadius: FitForgeRadii.md,
+    paddingVertical: 11,
+    alignItems: 'center',
+  },
+  authSubmitText: {
+    color: FitForgeColors.textOnAccent,
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  interestWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  interestChip: {
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: FitForgeRadii.pill,
+    backgroundColor: FitForgeColors.surface,
+    borderWidth: 1,
+    borderColor: FitForgeColors.border,
+  },
+  interestChipActive: {
+    backgroundColor: FitForgeColors.accentMuted,
+    borderColor: FitForgeColors.accent,
+  },
+  interestText: {
+    color: FitForgeColors.textSecondary,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  interestTextActive: {
+    color: FitForgeColors.accentSecondary,
+    fontWeight: '700',
   },
 });

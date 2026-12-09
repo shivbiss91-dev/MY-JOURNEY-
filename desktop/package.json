@@ -1,0 +1,12 @@
+{
+  "name": "my-journey-desktop",
+  "version": "2.0.0",
+  "description": "MY JOURNEY x FitForge Windows Desktop Shell wrapping unified Expo Web + Three.js WebGL + FastAPI AI Gateway",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "electron": "^35.0.0"
+  }
+}

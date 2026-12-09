@@ -93,7 +93,7 @@ export function AnatomyModel3D({
     keyLight.position.set(3, 5, 4);
     scene.add(keyLight);
 
-    const backLight = new THREE.DirectionalLight(0xb7f36b, 1.1);
+    const backLight = new THREE.DirectionalLight(0x00e5ff, 1.25);
     backLight.position.set(-3, 2, -4);
     scene.add(backLight);
 
@@ -101,9 +101,9 @@ export function AnatomyModel3D({
     scene.add(bodyGroup);
 
     const baseMat = new THREE.MeshStandardMaterial({
-      color: 0x1e2923,
-      metalness: 0.35,
-      roughness: 0.5,
+      color: 0x1b2038,
+      metalness: 0.4,
+      roughness: 0.45,
     });
 
     // Head + Neck + Pelvis (non-selectable structural mesh)
@@ -262,15 +262,15 @@ export function AnatomyModel3D({
         const rec = recMap[item.muscle];
 
         if (isSelected) {
-          item.mat.color.setHex(0xb7f36b);
-          item.mat.emissive.setHex(0x639822);
-          item.mat.emissiveIntensity = 0.65;
+          item.mat.color.setHex(0x9366ff);
+          item.mat.emissive.setHex(0x00e5ff);
+          item.mat.emissiveIntensity = 0.5;
         } else if (rec?.statusLabel === 'Recovering') {
-          item.mat.color.setHex(0xd99b26);
-          item.mat.emissive.setHex(0x4d3408);
+          item.mat.color.setHex(0xffb020);
+          item.mat.emissive.setHex(0x664000);
           item.mat.emissiveIntensity = 0.25;
         } else {
-          item.mat.color.setHex(0x2d3f35);
+          item.mat.color.setHex(0x283052);
           item.mat.emissive.setHex(0x000000);
           item.mat.emissiveIntensity = 0;
         }

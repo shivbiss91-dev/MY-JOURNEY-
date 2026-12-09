@@ -236,3 +236,99 @@ export interface UserProfilePreview {
   primaryGoal: string;
   streakDays: number;
 }
+
+export interface AuthSessionUser {
+  id: string;
+  email: string;
+  full_name: string;
+  role?: string;
+}
+
+export interface MemoryControls {
+  allow_career_memory: boolean;
+  allow_fitness_memory: boolean;
+  allow_nutrition_memory: boolean;
+  allow_life_memory: boolean;
+  allow_journal_memory: boolean;
+  allow_auto_low_risk_actions: boolean;
+}
+
+export interface CareerApplicationItem {
+  id: string;
+  company: string;
+  roleTitle: string;
+  opportunityType: string;
+  status: 'saved' | 'applied' | 'interview' | 'offer';
+  notes: string;
+}
+
+export interface FlashcardItem {
+  id: string;
+  topic: string;
+  frontPrompt: string;
+  backAnswer: string;
+  easeFactor: number;
+  intervalDays: number;
+  repetitions: number;
+  lastQuality?: number;
+  nextReviewAt: string;
+}
+
+export interface LearningNoteItem {
+  id: string;
+  title: string;
+  content: string;
+  tags: string[];
+  updatedAt: string;
+}
+
+export interface PracticeSubmissionItem {
+  id: string;
+  challengeId: string;
+  title: string;
+  category: string;
+  score: number;
+  passed: boolean;
+  xpAwarded: number;
+  createdAt: string;
+}
+
+export interface IndianFoodItem {
+  id: string;
+  name: string;
+  cuisine: string;
+  servingLabel: string;
+  calories: number;
+  proteinGrams: number;
+  carbGrams: number;
+  fatGrams: number;
+}
+
+export interface SleepLogItem {
+  id: string;
+  durationHours: number;
+  qualityScore: number;
+  sleepDate: string;
+}
+
+export interface PendingAiAction {
+  id: string;
+  agentName: string;
+  actionType: string;
+  riskLevel: 'low' | 'medium' | 'high';
+  title: string;
+  status: 'pending_approval' | 'executed' | 'rejected' | 'failed';
+  resultSummary?: string | null;
+  payload: Record<string, unknown>;
+}
+
+export interface SyncQueueItem {
+  operation_id: string;
+  device_id: string;
+  entity_type: string;
+  entity_id: string;
+  operation: 'upsert' | 'delete';
+  payload: Record<string, unknown>;
+  client_updated_at: string;
+}
+

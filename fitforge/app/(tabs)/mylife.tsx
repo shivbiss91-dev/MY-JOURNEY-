@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ResponsiveShell } from '@/components/fitforge/ResponsiveShell';
@@ -10,6 +10,7 @@ type LifeTab = 'timetable' | 'habits' | 'goals' | 'nutrition';
 export default function MyLifeScreen() {
   const {
     timetable,
+    addTimetableTask,
     toggleTimetableItem,
     habits,
     toggleHabit,
@@ -17,6 +18,9 @@ export default function MyLifeScreen() {
     incrementLifeGoal,
     journalEntries,
     addJournalEntry,
+    sleepLogs,
+    addSleepLog,
+    indianFoods,
     meals,
     addMeal,
     macroTotals,
@@ -25,11 +29,42 @@ export default function MyLifeScreen() {
   } = useFitForge();
 
   const [tab, setTab] = useState<LifeTab>('timetable');
+  const [newTaskTitle, setNewTaskTitle] = useState('');
+  const [newTaskTime, setNewTaskTime] = useState('08:30 PM');
+  const [focusSeconds, setFocusSeconds] = useState(25 * 60);
+  const [focusRunning, setFocusRunning] = useState(false);
+  const [sleepHours, setSleepHours] = useState('7.5');
+  const [sleepQuality, setSleepQuality] = useState('85');
+  const [foodQuery, setFoodQuery] = useState('');
   const [journalTitle, setJournalTitle] = useState('');
   const [journalBody, setJournalBody] = useState('');
   const [mealName, setMealName] = useState('');
   const [mealCalories, setMealCalories] = useState('450');
   const [mealProtein, setMealProtein] = useState('32');
+
+  useEffect(() => {
+    if (!focusRunning) return;
+    const timer = setInterval(() => {
+      setFocusSeconds((prev) => {
+        if (prev <= 1) {
+          setFocusRunning(false);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [focusRunning]);
+
+  const formatTimer = (sec: number) => {
+    const m = Math.floor(sec / 60).toString().padStart(2, '0');
+    const s = (sec % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  };
+
+  const filteredFoods = indianFoods.filter((f) =>
+    f.name.toLowerCase().includes(foodQuery.trim().toLowerCase())
+  );
 
   const handleSaveJournal = () => {
     if (!journalTitle.trim() || !journalBody.trim()) return;
@@ -90,6 +125,70 @@ export default function MyLifeScreen() {
 
       {tab === 'timetable' && (
         <View style={styles.list}>
+          {/* Focus Timer Widget */}
+          <View style={styles.formCard}>
+            <View style={styles.goalTop}>
+              <Text style={styles.subHeader}>DEEP WORK FOCUS TIMER</Text>
+              <Text style={styles.accentText}>{formatTimer(focusSeconds)}</Text>
+            </View>
+            <View style={styles.inlineInputs}>
+              <Pressable
+                onPress={() => setFocusRunning((r) => !r)}
+                style={styles.smallAccentBtn}
+              >
+                <Text style={styles.smallAccentBtnText}>{focusRunning ? 'Pause' : 'Start Focus'}</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  setFocusRunning(false);
+                  setFocusSeconds(25 * 60);
+                }}
+                style={styles.smallAccentBtn}
+              >
+                <Text style={styles.smallAccentBtnText}>25m</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  setFocusRunning(false);
+                  setFocusSeconds(50 * 60);
+                }}
+                style={styles.smallAccentBtn}
+              >
+                <Text style={styles.smallAccentBtnText}>50m</Text>
+              </Pressable>
+            </View>
+          </View>
+
+          {/* Add Task */}
+          <View style={styles.formCard}>
+            <Text style={styles.subHeader}>ADD PLANNER TASK</Text>
+            <View style={styles.inlineInputs}>
+              <TextInput
+                value={newTaskTitle}
+                onChangeText={setNewTaskTitle}
+                placeholder="Task title..."
+                placeholderTextColor={FitForgeColors.textMuted}
+                style={[styles.input, { flex: 2 }]}
+              />
+              <TextInput
+                value={newTaskTime}
+                onChangeText={setNewTaskTime}
+                placeholder="Time"
+                placeholderTextColor={FitForgeColors.textMuted}
+                style={[styles.input, { flex: 1 }]}
+              />
+              <Pressable
+                onPress={() => {
+                  addTimetableTask(newTaskTitle, newTaskTime, 'Career');
+                  setNewTaskTitle('');
+                }}
+                style={styles.primaryBtn}
+              >
+                <Text style={styles.primaryBtnText}>Add</Text>
+              </Pressable>
+            </View>
+          </View>
+
           {timetable.map((item) => (
             <Pressable
               key={item.id}
@@ -151,6 +250,41 @@ export default function MyLifeScreen() {
               />
             </Pressable>
           ))}
+
+          <View style={styles.formCard}>
+            <Text style={styles.subHeader}>SLEEP & RECOVERY LOG</Text>
+            <View style={styles.inlineInputs}>
+              <TextInput
+                value={sleepHours}
+                onChangeText={setSleepHours}
+                keyboardType="numeric"
+                placeholder="Hours"
+                placeholderTextColor={FitForgeColors.textMuted}
+                style={[styles.input, { flex: 1 }]}
+              />
+              <TextInput
+                value={sleepQuality}
+                onChangeText={setSleepQuality}
+                keyboardType="numeric"
+                placeholder="Quality %"
+                placeholderTextColor={FitForgeColors.textMuted}
+                style={[styles.input, { flex: 1 }]}
+              />
+              <Pressable
+                onPress={() =>
+                  addSleepLog(Math.min(24, Number(sleepHours) || 7.5), Math.min(100, Number(sleepQuality) || 80))
+                }
+                style={styles.primaryBtn}
+              >
+                <Text style={styles.primaryBtnText}>Log Sleep</Text>
+              </Pressable>
+            </View>
+            {sleepLogs.slice(0, 4).map((sl) => (
+              <Text key={sl.id} style={styles.metaText}>
+                {sl.sleepDate}: {sl.durationHours}h · Quality {sl.qualityScore}%
+              </Text>
+            ))}
+          </View>
         </View>
       )}
 
@@ -276,6 +410,42 @@ export default function MyLifeScreen() {
                 <Text style={styles.primaryBtnText}>Add Meal</Text>
               </Pressable>
             </View>
+          </View>
+
+          <View style={styles.formCard}>
+            <Text style={styles.subHeader}>INDIAN FOOD DATABASE (ONE-TAP LOG)</Text>
+            <TextInput
+              value={foodQuery}
+              onChangeText={setFoodQuery}
+              placeholder="Search Paneer, Moong Dal, Idli, Besan Chilla, Rajma..."
+              placeholderTextColor={FitForgeColors.textMuted}
+              style={styles.input}
+            />
+            {filteredFoods.slice(0, 6).map((f) => (
+              <View key={f.id} style={styles.waterRow}>
+                <View style={styles.flexCol}>
+                  <Text style={styles.rowTitle}>{f.name}</Text>
+                  <Text style={styles.metaText}>
+                    {f.calories} kcal · P {f.proteinGrams}g / C {f.carbGrams}g / F {f.fatGrams}g
+                  </Text>
+                </View>
+                <Pressable
+                  onPress={() =>
+                    addMeal({
+                      name: f.name,
+                      category: 'Lunch',
+                      calories: f.calories,
+                      proteinGrams: f.proteinGrams,
+                      carbGrams: f.carbGrams,
+                      fatGrams: f.fatGrams,
+                    })
+                  }
+                  style={styles.smallAccentBtn}
+                >
+                  <Text style={styles.smallAccentBtnText}>+ Log</Text>
+                </Pressable>
+              </View>
+            ))}
           </View>
 
           {meals.map((meal) => (

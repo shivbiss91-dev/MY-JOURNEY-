@@ -1,19 +1,25 @@
 import type {
   AchievementItem,
   BodyMeasurementEntry,
+  CareerApplicationItem,
   CareerStage,
   CommunityChallenge,
   CommunityPost,
   DailyPracticeTask,
   ExerciseItem,
   FitnessGoal,
+  FlashcardItem,
   FreeResource,
   HabitItem,
+  IndianFoodItem,
   JournalEntry,
   LeaderboardMember,
+  LearningNoteItem,
   LifeGoalItem,
   MealItem,
+  MemoryControls,
   RecentWorkout,
+  SleepLogItem,
   TimetableItem,
   UserProfilePreview,
   WeeklyScheduleDay,
@@ -741,3 +747,112 @@ export const INITIAL_MEALS: MealItem[] = [
     fatGrams: 12,
   },
 ];
+
+export const DEFAULT_MEMORY_CONTROLS: MemoryControls = {
+  allow_career_memory: true,
+  allow_fitness_memory: true,
+  allow_nutrition_memory: true,
+  allow_life_memory: true,
+  allow_journal_memory: false,
+  allow_auto_low_risk_actions: true,
+};
+
+export const INDIAN_FOOD_CATALOG: IndianFoodItem[] = [
+  { id: 'ind-1', name: 'Paneer Bhurji (150g)', cuisine: 'Indian', servingLabel: '1 bowl', calories: 340, proteinGrams: 22, carbGrams: 8, fatGrams: 24 },
+  { id: 'ind-2', name: 'Moong Dal Tadka (1 bowl)', cuisine: 'Indian', servingLabel: '200g bowl', calories: 210, proteinGrams: 14, carbGrams: 28, fatGrams: 4.5 },
+  { id: 'ind-3', name: 'Idli with Sambar (3 pcs)', cuisine: 'Indian', servingLabel: '3 idlis + sambar', calories: 310, proteinGrams: 11, carbGrams: 56, fatGrams: 3.5 },
+  { id: 'ind-4', name: 'Besan Chilla (2 pcs)', cuisine: 'Indian', servingLabel: '2 chillas', calories: 265, proteinGrams: 14.5, carbGrams: 32, fatGrams: 8.5 },
+  { id: 'ind-5', name: 'Tandoori Chicken Tikka (180g)', cuisine: 'Indian', servingLabel: '180g boneless', calories: 295, proteinGrams: 41, carbGrams: 4.5, fatGrams: 12 },
+  { id: 'ind-6', name: 'Rajma Chawal (1 bowl)', cuisine: 'Indian', servingLabel: '280g bowl', calories: 395, proteinGrams: 15, carbGrams: 68, fatGrams: 6.5 },
+  { id: 'ind-7', name: 'Poha with Peanuts', cuisine: 'Indian', servingLabel: '1 plate', calories: 270, proteinGrams: 7.5, carbGrams: 45, fatGrams: 7 },
+  { id: 'ind-8', name: 'Soya Chunks Stir Fry (50g dry)', cuisine: 'Indian', servingLabel: '50g dry', calories: 220, proteinGrams: 26, carbGrams: 17, fatGrams: 4.5 },
+  { id: 'ind-9', name: 'Whole Wheat Roti (2 pcs)', cuisine: 'Indian', servingLabel: '2 medium rotis', calories: 210, proteinGrams: 7, carbGrams: 42, fatGrams: 1.8 },
+  { id: 'ind-10', name: 'Egg Bhurji (3 eggs)', cuisine: 'Indian', servingLabel: '3 whole eggs', calories: 285, proteinGrams: 20.5, carbGrams: 5, fatGrams: 20 },
+];
+
+export const INITIAL_FLASHCARDS: FlashcardItem[] = [
+  {
+    id: 'fc-1',
+    topic: 'Algorithms',
+    frontPrompt: 'What is the time complexity of Binary Search on a sorted array?',
+    backAnswer: 'O(log n) worst-case time, O(1) space iteratively.',
+    easeFactor: 2.5,
+    intervalDays: 1,
+    repetitions: 0,
+    nextReviewAt: new Date().toISOString(),
+  },
+  {
+    id: 'fc-2',
+    topic: 'Hypertrophy',
+    frontPrompt: 'What rep/RPE cue signals progressive overload readiness (+2.5 kg)?',
+    backAnswer: 'Hitting the top of your target rep range cleanly at RPE <= 8 with controlled form.',
+    easeFactor: 2.5,
+    intervalDays: 1,
+    repetitions: 0,
+    nextReviewAt: new Date().toISOString(),
+  },
+  {
+    id: 'fc-3',
+    topic: 'Systems Design',
+    frontPrompt: 'Why use an idempotency operation_id in offline delta sync?',
+    backAnswer: 'So retried network requests never duplicate state mutations on the server.',
+    easeFactor: 2.5,
+    intervalDays: 1,
+    repetitions: 0,
+    nextReviewAt: new Date().toISOString(),
+  },
+];
+
+export const INITIAL_APPLICATIONS: CareerApplicationItem[] = [
+  {
+    id: 'app-1',
+    company: 'OpenSource Cloud Lab',
+    roleTitle: 'Full-Stack Engineering Intern',
+    opportunityType: 'Internship',
+    status: 'applied',
+    notes: 'Submitted GitHub portfolio + FitForge system repo.',
+  },
+];
+
+export const INITIAL_NOTES: LearningNoteItem[] = [
+  {
+    id: 'note-1',
+    title: 'PostgreSQL Indexes & Ownership Queries',
+    content: 'Composite index on (user_id, created_at) keeps timeline & analytics queries fast while enforcing strict user scoping.',
+    tags: ['PostgreSQL', 'Security'],
+    updatedAt: 'Today',
+  },
+];
+
+export const INITIAL_SLEEP_LOGS: SleepLogItem[] = [
+  { id: 'sl-1', durationHours: 7.4, qualityScore: 84, sleepDate: 'Today' },
+  { id: 'sl-2', durationHours: 6.8, qualityScore: 76, sleepDate: 'Yesterday' },
+];
+
+export const PRACTICE_CHALLENGES = [
+  {
+    id: 'prac-code-1',
+    title: 'Two-Pointer Subarray Optimization',
+    category: 'Coding Challenge',
+    estimatedMinutes: 25,
+    xpReward: 80,
+    keywords: ['pointer', 'o(n)', 'window', 'complexity', 'left', 'right'],
+  },
+  {
+    id: 'prac-tech-2',
+    title: 'JWT Auth & Ownership Middleware Design',
+    category: 'Technical Exercise',
+    estimatedMinutes: 30,
+    xpReward: 90,
+    keywords: ['jwt', 'token', 'user_id', '401', 'database', 'hash'],
+  },
+  {
+    id: 'prac-comm-3',
+    title: 'STAR Behavioral Answer: Resolving a Production Bug',
+    category: 'Communication Exercise',
+    estimatedMinutes: 15,
+    xpReward: 60,
+    keywords: ['situation', 'task', 'action', 'result', 'metric'],
+  },
+];
+
